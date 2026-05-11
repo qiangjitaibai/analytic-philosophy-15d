@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>15天分析哲学入门</title>
+<style>
+  :root {
+    --bg: #faf8f5;
+    --bg-card: #ffffff;
+    --border: #e5e0d8;
+    --text: #3d3929;
+    --text-light: #8c8775;
+    --accent: #b5834a;
+    --accent-light: #e8d5b7;
+    --accent-glow: rgba(181,131,74,0.08);
+    --heading: #2a2518;
+    --code-bg: #f5f2eb;
+    --tag-bg: #f0ebe0;
+    --tag-text: #b5834a;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.9;
+    display: flex;
+    min-height: 100vh;
+    font-size: 16px;
+  }
+  nav {
+    width: 280px;
+    background: var(--bg-card);
+    border-right: 1px solid var(--border);
+    padding: 32px 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    flex-shrink: 0;
+    box-shadow: var(--shadow);
+    z-index: 10;
+  }
+  nav .logo {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  nav .logo h2 {
+    font-size: 18px;
+    color: var(--heading);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  nav .logo p {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-top: 4px;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  }
+  nav a {
+    display: flex;
+    align-items: center;
+    padding: 10px 24px;
+    color: var(--text-light);
+    text-decoration: none;
+    font-size: 14px;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+    cursor: pointer;
+  }
+  nav a:hover { color: var(--text); background: var(--accent-glow); }
+  nav a.active {
+    color: var(--accent);
+    background: var(--accent-glow);
+    border-left-color: var(--accent);
+    font-weight: 600;
+  }
+  nav .num { 
+    color: var(--accent); 
+    font-weight: 700; 
+    margin-right: 10px;
+    font-size: 12px;
+    min-width: 22px;
+  }
+  main {
+    flex: 1;
+    max-width: 800px;
+    padding: 48px 56px;
+    margin: 0 auto;
+  }
+  article { display: none; }
+  article.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  article .day-header {
+    margin-bottom: 40px;
+    padding-bottom: 32px;
+    border-bottom: 2px solid var(--accent-light);
+  }
+  article .day-badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+  article h1 {
+    font-size: 30px;
+    color: var(--heading);
+    font-weight: 800;
+    line-height: 1.4;
+    margin-bottom: 8px;
+  }
+  article .meta {
+    color: var(--text-light);
+    font-size: 15px;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  }
+  .day-body h2 {
+    font-size: 22px;
+    color: var(--heading);
+    margin: 48px 0 16px;
+    font-weight: 700;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .day-body h3 {
+    font-size: 18px;
+    color: var(--heading);
+    margin: 36px 0 12px;
+    font-weight: 600;
+  }
+  .day-body p { margin: 14px 0; }
+  .day-body strong { color: var(--heading); font-weight: 700; }
+  .day-body ul, .day-body ol { margin: 10px 0 10px 28px; }
+  .day-body li { margin: 6px 0; }
+  .day-body pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 22px;
+    overflow-x: auto;
+    margin: 16px 0;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+  .day-body code {
+    font-family: "JetBrains Mono", "SF Mono", "Fira Code", monospace;
+    font-size: 13px;
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: #5e4e32;
+  }
+  .day-body pre code { background: none; padding: 0; font-size: 14px; }
+  .day-body table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0;
+    font-size: 14px;
+  }
+  .day-body th {
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 2px solid var(--border);
+    color: var(--heading);
+    font-weight: 700;
+    background: var(--code-bg);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  }
+  .day-body td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  }
+  .day-body hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 40px 0;
+  }
+  .day-body a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-light); }
+  .day-body a:hover { border-bottom-color: var(--accent); }
+  .refs {
+    margin-top: 48px;
+    padding: 24px 28px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .refs h4 {
+    font-size: 15px;
+    color: var(--heading);
+    margin-bottom: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    font-weight: 600;
+  }
+  .refs ul { list-style: none; margin: 0; }
+  .refs li { margin: 8px 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; font-size: 14px; }
+  .refs li a { color: var(--accent); border-bottom: none; }
+  .refs li a:hover { text-decoration: underline; }
+  @media (max-width: 768px) {
+    body { flex-direction: column; }
+    nav {
+      width: 100%;
+      height: auto;
+      position: static;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    nav .logo { display: none; }
+    nav a {
+      padding: 6px 14px;
+      border-left: none;
+      border-radius: 20px;
+      font-size: 13px;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+    }
+    nav a.active { border-color: var(--accent); background: var(--accent-glow); }
+    main { padding: 24px 18px; }
+    article h1 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">
+    <h2>分析哲学入门</h2>
+    <p>15 天 · 从弗雷格到蒯因</p>
+  </div>
+<a onclick="showDay(1)"><span class="num">01</span>什么是分析哲学</a>
+<a onclick="showDay(2)"><span class="num">02</span>弗雷格</a>
+<a onclick="showDay(3)"><span class="num">03</span>罗素</a>
+<a onclick="showDay(4)"><span class="num">04</span>早期维特根斯坦</a>
+<a onclick="showDay(5)"><span class="num">05</span>逻辑实证主义</a>
+<a onclick="showDay(6)"><span class="num">06</span>蒯因</a>
+<a onclick="showDay(7)"><span class="num">07</span>日常语言哲学</a>
+<a onclick="showDay(8)"><span class="num">08</span>克里普克与命名</a>
+<a onclick="showDay(9)"><span class="num">09</span>普特南</a>
+<a onclick="showDay(10)"><span class="num">10</span>心灵哲学</a>
+<a onclick="showDay(11)"><span class="num">11</span>认识论</a>
+<a onclick="showDay(12)"><span class="num">12</span>形而上学</a>
+<a onclick="showDay(13)"><span class="num">13</span>元伦理学</a>
+<a onclick="showDay(14)"><span class="num">14</span>科学哲学</a>
+<a onclick="showDay(15)"><span class="num">15</span>15天之后</a>
+</nav>
+<main id="content">
+
+    <article id="day1">
+      <div class="day-header">
+        <span class="day-badge">Day 1</span>
+        <h1>什么是分析哲学</h1>
+        <div class="meta">5月4日 周一</div>
+      </div>
+      <div class="day-body">
+<p>欢迎。这是第一课，我们先搞清楚一件事：你要入门的这个东西，到底是什么。</p>
+<p>「分析哲学」不是一个学派，不是一套教条，更像是一种做哲学的「风格」。它的核心信念很简单：哲学问题，在很大程度上，是语言和概念的问题。</p>
+<p>什么意思？来看个例子。</p>
+<p>有人问你「自由意志存在吗？」这是个两千年的老问题。分析哲学家不会直接回答有或没有，而是先问：「你说的『自由意志』到底是什么意思？不被人拿枪指着就算自由？还是说你的决定必须不被物理定律预先决定才算？」——你会发现，很多哲学争论的真正战场，是「词到底什么意思」。</p>
+<p>这就是分析哲学最核心的态度：先澄清概念，再讨论问题。</p>
+<h3>分析哲学 vs 大陆哲学</h3>
+<p>学哲学的人经常听到这组对立。粗略地说：</p>
+<p>分析哲学（Analytic Philosophy）起源于19世纪末20世纪初的弗雷格、罗素，主要在英国、美国、澳大利亚发展。特点是：清晰、精确、重视逻辑和语言分析，论文写得像数学证明一样结构化。</p>
+<p>大陆哲学（Continental Philosophy）则指主要在欧洲大陆发展的传统——现象学、存在主义、结构主义、解构主义等。胡塞尔、海德格尔、萨特、福柯、德里达。文本更文学化，更关注历史、权力、身体、体验。</p>
+<p>这两派的区别不只是风格问题。它们的根本分歧在于：</p>
+<ul>
+<li>分析哲学认为，哲学的基本工具是逻辑和语言分析</li>
+<li>大陆哲学认为，哲学不能脱离历史处境和人的具体存在</li>
+</ol>
+<p>但别太当真。这个二分法本身就有点粗暴，很多当代哲学家两种传统都吸收。初学阶段，知道有这两条路就够了。</p>
+<h3>分析哲学怎么干活？</h3>
+<p>它的工具箱里主要有几样东西：</p>
+<ol>
+<li>概念分析。把一个模糊的概念拆开来看。比如「知识」，我们日常说「我知道今天会下雨」，但哲学家会问：知道一件事需要满足哪些条件？信念？真实？理由？这就是第11天要讲的盖梯尔问题。</li>
+</ol>
+<ol>
+<li>逻辑论证。把论证写成前提→结论的形式，检查每一步是否有效。这让哲学争论变得像下棋一样，每一步都可以被检验。</li>
+</ol>
+<ol>
+<li>思想实验。构造一个想象中的情景来检验一个理论。比如普特南的「孪生地球」、塞尔的中文屋。不需要实验室，只需要想象力。</li>
+</ol>
+<ol>
+<li>语言分析。看看我们怎么说，就能发现我们怎么想。日常语言里藏着哲学的线索。</li>
+</ol>
+<h3>你接下来的15天</h3>
+<p>我们不按时间线讲历史，而是按「问题」来组织。每天一个核心问题，从语言到心智，从知识到道德，让你看到分析哲学的思维方式如何应用于不同领域。</p>
+<p>今天只需要记住一件事：分析哲学的本质不是观点，是方法。是那种「你说的这个词到底是什么意思」的较真劲儿。</p>
+<p>明天见。</p>
+      </div>
+<div class="refs"><h4>📚 延伸阅读与参考</h4><ul><li><a href="https://plato.stanford.edu/entries/analysis/" target="_blank" rel="noopener">SEP: Analysis</a></li><li><a href="https://plato.stanford.edu/entries/analytic-continental/" target="_blank" rel="noopener">SEP: Analytic Philosophy 概论</a></li><li><a href="https://book.douban.com/subject/1003346/" target="_blank" rel="noopener">推荐阅读：罗素《哲学问题》</a></li></ul></div>
+    </article>
+
+    <article id="day2">
+      <div class="day-header">
+        <span class="day-badge">Day 2</span>
+        <h1>弗雷格：让哲学学会说话的人</h1>
+        <div class="meta">5月5日 周二</div>
+      </div>
+      <div class="day-body">
+<p>如果分析哲学有创始人，那一定是弗雷格（Gottlob Frege, 1848-1925）。这个德国数学家在耶拿大学默默工作了一辈子，当时几乎没人注意他，但他做了一件改写哲学史的事：他让哲学开始认真地对待语言。</p>
+<h3>语言转向</h3>
+<p>在弗雷格之前，哲学家直接讨论世界：什么是存在？什么是真理？什么是善？这些问题像在摸黑。弗雷格说：等等，我们讨论这些问题的时候靠的是语言，那我们先搞清楚语言本身是怎么工作的。</p>
+<p>这被称为「语言转向」（Linguistic Turn）。从那以后，大部分分析哲学家都相信：不先分析语言就想直接回答哲学问题，就像不校准仪器就想测量。</p>
+<h3>涵义与指称</h3>
+<p>弗雷格最著名的贡献，是区分了「涵义」（Sinn / sense）和「指称」（Bedeutung / reference）。</p>
+<p>考虑两个词：「晨星」和「昏星」。它们指称同一个东西——金星。但很明显，它们的涵义不同。一个是「日出前东方那颗很亮的星」，一个是「日落后西方那颗很亮的星」。</p>
+<p>如果你不知道晨星就是昏星，那么「晨星就是昏星」这句话对你来说传递了新的知识——虽然它只是说了一个东西等于它自己。</p>
+<p>这个区分看起来简单，但它解释了人类语言和思想的一个基本谜题：我们怎么用不同的方式谈论同一个东西。</p>
+<h3>语境原则</h3>
+<p>弗雷格还有一个重要原则叫「语境原则」（Context Principle）：不要孤立地问一个词是什么意思，要放在整个句子中去看。</p>
+<p>「42」这个数字单独看没什么可说的，但在「宇宙的终极答案是42」和「我有42块钱」中，它的意义不同。这个原则后来影响了整个语言哲学的方向。</p>
+<h3>弗雷格的遗产</h3>
+<p>弗雷格的意义理论最终没有完全成功——他晚年发现自己的体系中藏着罗素发现的一个悖论，这让他很崩溃。但他的方法开启了整个分析哲学传统。罗素、维特根斯坦、卡尔纳普……都是踩在他的肩膀上走下去的。</p>
+<p>今天记住：分析哲学的第一步，是问自己——你用的这些词，到底在指什么？涵义是什么？你是在讨论词，还是在讨论词背后的东西？</p>
+      </div>
+<div class="refs"><h4>📚 延伸阅读与参考</h4><ul><li><a href="https://plato.stanford.edu/entries/frege/" target="_blank" rel="noopener">SEP: Gottlob Frege</a></li><li><a href="https://plato.stanford.edu/entries/frege-logic/" target="_blank" rel="noopener">SEP: Frege's Logic</a></li><li><a href="https://book.douban.com/subject/30391950/" target="_blank" rel="noopener">推荐阅读：弗雷格《算术基础》</a></li></ul></div>
+    </article>
+
+    <article id="day3">
+      <div class="day-header">
+        <span class="day-badge">Day 3</span>
+        <h1>罗素：一句话怎么就能谈论不存在的东西</h1>
+        <div class="meta">5月6日 周三</div>
+      </div>
+      <div class="day-body">
+<p>罗素（Bertrand Russell, 1872-1970）可能是分析哲学史上最有趣的人。诺贝尔文学奖得主，反核活动家，进过监狱，活到97岁。但他对哲学最大的贡献，是一个关于「不存在」的技术性发现。</p>
+<h3>一个让人失眠的问题</h3>
+<p>考虑这句话：「当今法国国王是秃头。」</p>
+<p>问题来了：当今法国没有国王。那这句话是真的还是假的？</p>
+<p>如果说它是假的——那它的否定「当今法国国王不是秃头」就应该是真的。但法国明明没有国王，这个否定也是假的。两个互相矛盾的陈述同时为假，这违反了排中律。</p>
+<p>奥地利的哲学家迈农（Alexius Meinong）当时给了一个很「放飞」的答案：存在和「存在」是两回事。当今法国国王虽然不实际存在，但它「潜存」在某种意义上。</p>
+<p>罗素觉得这太离谱了。他说：不需要什么「潜存」，是你们在语法上被耍了。</p>
+<h3>摹状词理论</h3>
+<p>罗素的解决方案是「摹状词理论」（Theory of Descriptions）。他说，「当今法国国王是秃头」这句话，表面上看像是在说一个叫「当今法国国王」的人是秃头。但实际上它的逻辑形式是三句话的合取：</p>
+<ol>
+<li>存在至少一个东西是当今法国国王</li>
+<li>至多有一个东西是当今法国国王</li>
+<li>那个东西是秃头</li>
+</ol>
+<p>这三句话里面第一句是假的——不存在当今法国国王。所以整句话是假的，干净利落。它的否定「当今法国国王不是秃头」也可以有两种读法：</p>
+<ul>
+<li>那个存在且唯一的法国国王不是秃头（假，因为没有国王）</li>
+<li>并非（存在且唯一的法国国王是秃头）（真！因为没有国王）</li>
+</ol>
+<h3>为什么这很重要</h3>
+<p>这不仅仅是解决了一个技术问题。罗素展示了一种做哲学的方式：当一个问题看起来无解时，可能是你被语言的表面结构骗了。把句子翻译成逻辑形式，谜题就消失了。</p>
+<p>这成了分析哲学的一个经典招式：很多哲学问题其实是语法问题。</p>
+<h3>罗素的其他贡献</h3>
+<p>罗素和怀特海合写了《数学原理》，试图把全部数学还原为逻辑。虽然这个计划最终被哥德尔不完全性定理打破了，但它的精神影响深远。</p>
+<p>他还写过很多通俗著作——《西方哲学史》《我为什么不是基督徒》——如果你想读一本分析哲学家的散文，罗素是最好的起点。</p>
+<p>今天记住：日常语言的语法会骗你。一个表面上在谈论某物的话，可能根本不是。</p>
+      </div>
+<div class="refs"><h4>📚 延伸阅读与参考</h4><ul><li><a href="https://plato.stanford.edu/entries/russell/" target="_blank" rel="noopener">SEP: Bertrand Russell</a></li><li><a href="https://plato.stanford.edu/entries/descriptions/" target="_blank" rel="noopener">SEP: Descriptions (摹状词理论)</a></li><li><a href="https://book.douban.com/subject/1008189/" target="_blank" rel="noopener">推荐阅读：罗素《西方哲学史》</a></li></ul></div>
+    </article>
+
+    <article id="day4">
+      <div class="day-header">
+        <span class="day-badge">Day 4</span>
+        <h1>早期维特根斯坦：能说的与不能说的</h1>
+        <div class="meta">5月7日 周四</div>
+      </div>
+      <div class="day-body">
+<p>路德维希·维特根斯坦（Ludwig Wittgenstein, 1889-1951）可能是二十世纪最奇特的哲学家。他是奥地利的钢铁大亨之子，当过罗素的学生，参加过一战，在战俘营里写完了他一生最著名的书。后来他觉得那本书错了，又花后半生写了一本完全不同哲学。今天讲前半生，第7天讲后半生。</p>
+<h3>《逻辑哲学论》</h3>
+<p>1921年出版的《逻辑哲学论》（Tractatus Logico-Philosophicus）只有75页，由七个编号的命题和不断细分的子命题组成，像数学定理一样排列。第一个命题是：</p>
+<p>「1 世界是一切发生的事情。」</p>
+<p>最后一个命题是：</p>
+<p>「7 对于不可说的东西，必须保持沉默。」</p>
+<p>中间到底说了什么？</p>
+<h3>语言的图像理论</h3>
+<p>维特根斯坦的核心想法是：语言是世界的图像。命题之所以能描述世界，是因为命题和事实之间有相同的「逻辑形式」。就像一幅画和它描绘的场景之间有结构上的对应关系，一个句子和它描述的事实之间也有。</p>
+<p>「猫在垫子上」之所以是真的，是因为句子中的元素（「猫」「垫子」）以一种特定的方式组合在一起，而世界中的元素也确实以那种方式组合在一起。</p>
+<p>这个理论的力量在于它的严格性：任何有意义的命题，必须是关于世界中可能发生的事态的图像。</p>
+<h3>超越语言的东西</h3>
+<p>但这也带来了一个惊人的后果：很多人类关心的事情——伦理、美、宗教、人生的意义——不是关于「事态」的，所以严格来说，关于它们的命题是无意义的。</p>
+<p>维特根斯坦不是在否定这些东西的重要性。恰恰相反，他说这些东西是最重要的。只是语言够不到它们。</p>
+<p>这就是那句著名的「登楼抽梯」比喻：</p>
+<p>「6.54 我的命题以如下方式起到阐明作用：理解我的人，当他通过这些命题——踩在它们之上——越过它们之后，最终会认识到它们是无意义的。（可以说，他在登上梯子之后必须把梯子扔掉。）」</p>
+<p>他让你读完这本书之后，承认这本书自己说的也是无意义的，然后超越它。</p>
+<h3>为什么重要</h3>
+<p>《逻辑哲学论》给了逻辑实证主义者巨大的灵感（明天的内容），但它内在的悖论也暴露了这种极端化方案的局限。</p>
+<p>维特根斯坦写完这本书后觉得哲学已经结束了，所有能解决的问题都解决了，于是离开剑桥，去奥地利乡下当了小学老师。几十年后他才回到哲学，带来了完全不同的一套想法。</p>
+<p>今天记住：语言的边界就是思想的边界——至少早期维特根斯坦这么认为。那些最重要的东西，恰恰是语言无能为力的。</p>
+      </div>
+<div class="refs"><h4>📚 延伸阅读与参考</h4><ul><li><a href="https://plato.stanford.edu/entries/wittgenstein/" target="_blank" rel="noopener">SEP: Ludwig Wittgenstein</a></li><li><a href="https://plato.stanford.edu/entries/wittgenstein-atomism/" target="_blank" rel="noopener">SEP: Wittgenstein's Logical Atomism</a></li><li><a href="https://book.douban.com/subject/1007202/" target="_blank" rel="noopener">推荐阅读：维特根斯坦《逻辑哲学论》</a></li></ul></div>
+    </article>
+
+    <article id="day5">
+      <div class="day-header">
+        <span class="day-badge">Day 5</span>
+        <h1>逻辑实证主义：只有能被验证的才有意义</h1>
+        <div class="meta">5月8日 周五</div>
+      </div>
+      <div class="day-body">
+<p>1920年代的维也纳，一群哲学家、数学家和科学家聚在一起，自称「维也纳学派」（Vienna Circle）。他们有一个雄心勃勃的信念：所有有意义的陈述，要么是可以通过逻辑证明的，要么是可以通过经验验证的。其余的——形而上学、神学、美学——严格来说，都是无意义的。</p>
+<h3>证实原则</h3>
+<p>逻辑实证主义的核心教义是「证实原则」（Verification Principle）：</p>
+<p>一个命题的意义，就是它的验证方法。如果一个命题原则上无法被经验验证，那它就没有认知意义。</p>
+<p>比如「上帝存在」——你怎么验证？你设计一个什么实验可以证实或证伪它？如果都不能，那这个命题在逻辑实证主义者看来，不是假的，而是无意义的。</p>
+<p>他们不否认人们说「上帝存在」的时候可能在表达某种情感或态度，但那不是做认知断言——就像你喊「天哪！」不是在做一个关于天气的陈述。</p>
+<h3>分析命题和综合命题</h3>
+<p>逻辑实证主义者继承了休谟的区分：</p>
+<ul>
+<li>分析命题：仅凭词义就可以判断真假的命题。比如「所有单身汉都是未婚的。」</li>
+<li>综合命题：需要经验验证的命题。比如「外面下雨了。」</li>
+</ol>
+<p>他们认为所有有意义的命题都属于这两类之一。数学和逻辑属于分析命题，自然科学属于综合命题。那么伦理学呢？</p>
+<h3>伦理学的麻烦</h3>
+<p>「杀人是错的」是分析命题吗？「杀人」这个概念本身并不包含「错」——你可以在不矛盾的情况下想象一个认为杀人是可以的人。</p>
+<p>是综合命题吗？你做什么实验能验证「错」这种属性存在于杀人这个行为中？似乎不能。</p>
+<p>所以逻辑实证主义者得出了一个惊世骇俗的结论：道德命题严格来说是无意义的——它们只是在表达情绪（情感主义，第13天细说）。</p>
+<h3>艾耶尔的《语言、真理与逻辑》</h3>
+<p>英国哲学家艾耶尔（A.J. Ayer）把维也纳学派的想法带到了英语世界。他那本《语言、真理与逻辑》像一颗炸弹：24岁写成，文笔锋利、态度嚣张，开篇就说传统哲学家说的基本都是废话。</p>
+<p>这本书激发了整整一代人对形而上学的怀疑。</p>
+<h3>问题在哪</h3>
+<p>逻辑实证主义的问题也很明显：证实原则自己属于哪一类？</p>
+<p>「一个命题的意义就是它的验证方法」——这句话是分析命题吗？似乎不是。是可以经验验证的综合命题吗？用什么实验验证「意义等于验证方法」？</p>
+<p>证实原则自身无法通过自己的测试。这就是自反性难题。</p>
+<h3>为什么还要学它</h3>
+<p>虽然逻辑实证主义作为一个运动已经消亡，它的后果无处不在。今天当你本能地问「这有科学依据吗？」的时候，你就是逻辑实证主义的孩子。它也逼着后来的哲学家回答一个没法回避的问题：如果道德命题不是关于事实的，那它们是关于什么的？</p>
+<p>周末愉快，周一继续。</p>
+      </div>
+<div class="refs"><h4>📚 延伸阅读与参考</h4><ul><li><a href="https://plato.stanford.edu/entries/vienna-circle/" target="_blank" rel="noopener">SEP: Vienna Circle</a></li><li><a href="https://plato.stanford.edu/entries/logical-empiricism/" target="_blank" rel="noopener">SEP: Logical Empiricism</a></li><li><a href="https://book.douban.com/subject/1949598/" target="_blank" rel="noopener">推荐阅读：艾耶尔《语言、真理与逻辑》</a></li></ul></div>
+    </article>
+
+    <article id="day6">
+      <div class="day-header">
+        <span class="day-badge">Day 6</span>
+        <h1>蒯因：那个拆了分析哲学地基的人</h1>
+        <div class="meta">5月11日 周一</div>
+      </div>
+      <div class="day-body">
+<p>如果说逻辑实证主义建了一座华丽的房子，那么蒯因（W.V. Quine, 1908-2000）就是那个走进来、从地基开始拆的人。他可能是二十世纪后半叶最重要的分析哲学家。</p>
+<h3>《经验论的两个教条》</h3>
+<p>1951年，蒯因发表了这篇可能是有史以来被引用最多的哲学论文。他在里面攻击了两个当时被认为是「常识」的教条：</p>
+<p>第一个教条：分析命题和综合命题之间有明确的界限。</p>
+<p>还记得第五天我们讲过这个区分吧？「所有单身汉都是未婚的」是分析命题，「外面下雨了」是综合命题。蒯因说这个区分根本不存在，是我们以为存在但实际上画不出来的。</p>
+<p>他追问：什么是「分析」？你说一个命题是分析的，是因为它是同义反复——但什么是「同义」？你说「单身汉」和「未婚男性」是同义词——但你凭什么说它们是同义词？因为你查了词典？词典又是谁编的？语言学家根据人们的使用习惯编的。所以「同义」这个概念本身依赖语言使用者的行为，绕了一圈又回来了。</p>
+<p>蒯因的结论是：分析和综合之间没有绝对的分界线。所有知识都是一个整体网络，逻辑和数学在最中心（最难被推翻），具体的观察命题在边缘（最容易被修正）。但这只是程度的差异，不是种类的差异。</p>
+<h3>第二个教条：还原论</h3>
+<p>第二个教条认为每个有意义的陈述都可以还原为关于直接经验的陈述。蒯因说这也是错的：经验检验的不是单个命题，而是我们整个信念体系。你做一个实验结果和预期不符——你不一定抛弃那个被你检验的假设，你可能选择修正你的测量仪器假设、你的背景理论、甚至你的逻辑。</p>
+<h3>蒯因的自然主义</h3>
+<p>如果「先验的」「分析的」这些概念都站不住脚，那哲学的出发点是什么？</p>
+<p>蒯因的答案：哲学不是科学的「基础」——哲学是科学的一部分。我们研究世界靠的是科学方法，而哲学只是这个连续光谱上偏理论的那一端。这被称为「自然主义」。</p>
+<p>他的名言：「哲学处在科学的抽象和理论那一端，但它是连续的。」</p>
+<h3>翻译的不确定性</h3>
+<p>蒯因还有一个著名的思想实验：你来到一个孤立部落，看到土著指着一只兔子说「Gavagai」。你怎么知道你该把这个词翻译成「兔子」「兔子的未分离部分」「兔子的时段」还是「兔子性」？土著的行为在这些不同翻译下完全一样。</p>
+<p>蒯因的论点：翻译是「不确定的」——不存在唯一的正确翻译。意义、指称这些概念比我们以为的要模糊得多。</p>
+<h3>蒯因的遗产</h3>
+<p>蒯因之后，没有人再能心安理得地说「这是分析命题，那是综合命题」了。他让分析哲学变得更谦逊，也更接近科学。如果你觉得今天的哲学很「科学化」，很大程度是因为蒯因。</p>
+<p>今天记住：你以为清晰分明的概念区分，可能只是你语言习惯的投影。</p>
+      </div>
+<div class="refs"><h4>📚 延伸阅读与参考</h4><ul><li><a href="https://plato.stanford.edu/entries/quine/" target="_blank" rel="noopener">SEP: Willard Van Orman Quine</a></li><li><a href="https://plato.stanford.edu/entries/analytic-synthetic/" target="_blank" rel="noopener">SEP: The Analytic/Synthetic Distinction</a></li><li><a href="https://book.douban.com/subject/2254584/" target="_blank" rel="noopener">推荐阅读：蒯因《从逻辑的观点看》</a></li></ul></div>
+    </article>
+
+    <article id="day7">
+      <div class="day-header">
+        <span class="day-badge">Day 7</span>
+        <h1>日常语言哲学：别去改造语言，看看它怎么用</h1>
+        <div class="meta">5月12日 周二</div>
+      </div>
+      <div class="day-body">
+<p>逻辑实证主义者想用数理逻辑「净化」日常语言，觉得日常语言含糊不清、充满陷阱。另一群哲学家则说：你搞错了。日常语言没事，是你们的理论有病。</p>
+<h3>后期维特根斯坦</h3>
+<p>还记得第4天的维特根斯坦吗？他回到剑桥后，彻底推翻了自己早期的想法。</p>
+<p>在《哲学研究》（1953，去世后出版）中，他说自己早期犯了一个大错：以为语言只有一个功能——描述事实。实际上，语言在做无数种事情：下命令、开玩笑、请求、感谢、诅咒、祈祷、演戏……</p>
+<p>这些他称为「语言游戏」（Language Games）。每个语言游戏有自己的规则，你不能用下棋的规则去评判打牌的玩法。</p>
+<h3>意义即使用</h3>
+<p>后期维特根斯坦的口号是：「不要问意义，要看使用。」</p>
+<p>一个词的意思不是它指向的某个抽象实体，而是它在人们的实际生活中怎么被使用。就像一枚棋子的价值在于你在棋盘上怎么走它，不在于它的材质。</p>
+<p>所以他不再试图构建一套完美的理想语言，而是去做一种更像是「哲学治疗」的工作——当你感到哲学困惑时，不要急着建构理论，而是退一步看：我是不是在用词的规则搞错了？</p>
+<p>「哲学是一场与通过语言来迷惑我们智性的斗争。」</p>
+<h3>奥斯汀与言语行为</h3>
+<p>牛津哲学家奥斯汀（J.L. Austin）从另一个角度得出了相似的结论。</p>
+<p>他说，很多话语不是在「描述」什么，而是在「做」什么。当牧师说「我宣布你们为夫妻」时，他不是在描述一个婚礼，他就是在完成婚礼。当你说「我道歉」时，你是在报告自己的心理状态吗？不是——你就是在道歉。</p>
+<p>他区分了三种言语行为：</p>
+<ul>
+<li>言内行为（你说出了什么）</li>
+<li>言外行为（你通过说在做的事——承诺、命令、道歉）</li>
+<li>言后行为（你说的话在听者身上产生的效果）</li>
+</ol>
+<p>奥斯汀的细腻程度令人叹服：他会为「不小心」「错误」「草率」「疏忽」这些近义词之间的微妙区别写上几十页。不是为了咬文嚼字，而是他相信语言的精细区分对应着人类经验的精细结构。</p>
+<h3>赖尔的范畴错误</h3>
+<p>牛津的另一位哲学家赖尔（Gilbert Ryle）在《心的概念》中提出了一个经典诊断。</p>
+<p>笛卡尔把心灵想象成身体里的「幽灵」，这是赖尔所谓的「范畴错误」——把心灵放错了逻辑类型。就像一个人参观了牛津的学院、图书馆、办公室，然后问：「但我没看到牛津大学啊？」他把一个机构当成了建筑物。同理，笛卡尔把心灵当成了一种「东西」，而心灵其实是一组倾向、能力和行为模式。</p>
+<h3>日常语言哲学的遗产</h3>
+<p>这派哲学家没有建立什么体系，但他们彻底改变了分析哲学的气质：从宏大理论的建构转向对具体语词和情形的细致关注。当你遇到一个哲学难题时，一个很有效的起点是：我们平时到底是怎么用这些词的？</p>
+<p>今天记住：哲学的混乱常常来自语言的迷失。与其发明新词，不如看看我们本来的词怎么用。</p>
+      </div>
+<div class="refs"><h4>📚 延伸阅读与参考</h4><ul><li><a href="https://plato.stanford.edu/entries/ordinary-language/" target="_blank" rel="noopener">SEP: Ordinary Language Philosophy</a></li><li><a href="https://plato.stanford.edu/entries/austin-jl/" target="_blank" rel="noopener">SEP: J.L. Austin</a></li><li><a href="https://book.douban.com/subject/1006430/" target="_blank" rel="noopener">推荐阅读：维特根斯坦《哲学研究》</a></li></ul></div>
+    </article>
+
+    <article id="day8">
+      <div class="day-header">
+        <span class="day-badge">Day 8</span>
+        <h1>克里普克与命名：名字不只是标签</h1>
+        <div class="meta">5月13日 周三</div>
+      </div>
+      <div class="day-body">
+<p>1970年，一个29岁的年轻人在普林斯顿做了三场讲座。讲座结束后，语言哲学翻了篇。这个人叫克里普克（Saul Kripke），这本后来出版的讲稿就是《命名与必然性》（Naming and Necessity）。</p>
+<h3>名字怎么「指」东西？</h3>
+<p>以前的主流理论（弗雷格、罗素）说：一个名字的「意义」是一组摹状词。比如「亚里士多德」的意思大概是「柏拉图的学生」「《尼各马可伦理学》的作者」「亚历山大大帝的老师」等等。名字通过这些特质来指称那个人。</p>
+<p>克里普克说：这全错了。</p>
+<p>假设我们后来发现——所有关于亚里士多德的历史记载都是编造的。柏拉图其实没有这个学生，那些书也不是他写的。那当我们说「亚里士多德」的时候，我们难道一直在指一个虚构的人吗？</p>
+<p>不。我们只是在指那个名字被初次赋予的那个真实的历史人物——无论他实际上做了什么或没做什么。</p>
+<h3>严格指示词</h3>
+<p>克里普克的核心概念是「严格指示词」（Rigid Designator）：一个严格的名称在所有可能世界中都指称同一个对象。</p>
+<p>「亚里士多德」是那一个特定的雅典人。在任何可能世界——比如一个亚里士多德当了商人的世界、一个亚里士多德只活了五岁的世界——「亚里士多德」都指向那同一个人。不需要通过任何摹状词来中介。</p>
+<p>反过来，「《尼各马可伦理学》的作者」就不是严格指示词——在一个可能世界中，这本书可能是别人写的。</p>
+<h3>可能世界</h3>
+<p>你听到「可能世界」会以为这是个科幻概念。克里普克说完全不是。</p>
+<p>「可能世界」不是我们用望远镜观测到的另一个宇宙。它是counterfactual reasoning（反事实推理）的形式化——「如果当年高考你多考了10分……」这句话就是在指一个可能世界。可能世界是你规定出来的，是你想一个假想情况时自然在用的思维方式。</p>
+<h3>先天与必然</h3>
+<p>克里普克还打破了自康德以来通行的等式：「先天=必然，后天=偶然」。</p>
+<p>他说：有些命题是必然的，却是后天知道的。比如「晨星就是昏星」——它必然为真（因为晨星和昏星就是同一个东西），但人类花了几千年才发现这件事，它是后天知识。</p>
+<p>反过来，有些命题是先天的，却是偶然的。比如「一米等于巴黎那根标准铂铱棒的长度」——你用这根棒子来「定义」一米，但这个定义本身是偶然的：如果你选了另一根不同长度的棒子，一米的长度就变了。</p>
+<h3>为什么这很重要</h3>
+<p>克里普克把语言哲学从「描述」的范式带到了「因果-历史」的范式。一个名字指称什么不是因为你脑子里有什么描述，而是因为有一条因果链条把你的使用连接到最初那次命名。</p>
+<p>这对后来的心灵哲学、科学哲学也产生了深刻影响。一个自然类——比如「水」这个名词——它指向什么？不是指向「无色无味可以喝的液体」，而是指向那个实际存在于自然界的物质种类：H₂O。命名像科学发现一样，不是靠描述，是靠接触实在。</p>
+<p>今天记住：名字不是缩写的描述。它像一根针，直接刺向世界中的那个事物。</p>
+      </div>
+<div class="refs"><h4>📚 延伸阅读与参考</h4><ul><li><a href="https://plato.stanford.edu/entries/kripke/" target="_blank" rel="noopener">SEP: Saul Kripke</a></li><li><a href="https://plato.stanford.edu/entries/rigid-designators/" target="_blank" rel="noopener">SEP: Rigid Designators</a></li><li><a href="https://book.douban.com/subject/3014913/" target="_blank" rel="noopener">推荐阅读：克里普克《命名与必然性》</a></li></ul></div>
+    </article>
+
+    <article id="day9">
+      <div class="day-header">
+        <span class="day-badge">Day 9</span>
+        <h1>普特南：意义不在你脑子里</h1>
+        <div class="meta">5月14日 周四</div>
+      </div>
+      <div class="day-body">
+<p>昨天克里克普（好吧，克里普克）说名字指什么不由你的描述决定。普特南（Hilary Putnam）把这个想法推到了更极端的地方：一个词的意义，也不在你脑子里。</p>
+<h3>孪生地球</h3>
+<p>这是分析哲学史上最著名的思想实验之一。</p>
+<p>想象宇宙中有一个和地球一模一样的地方——孪生地球（Twin Earth）。那里有一个和你一模一样的人，你叫他孪生你呢。孪生地球唯一的不同是：他们喝的那种叫做「水」的液体，化学成分不是H₂O，而是另一种结构完全不同但表面上完全无法区分的物质——我们叫它XYZ。</p>
+<p>在1750年，化学还分不出H₂O和XYZ的年代。地球上的你说「水」，孪生地球上的孪生你也说「水」。你们脑子里的心理状态完全一样：都是清澈的、流动的、可以喝的、从天上下下来的。</p>
+<p>问题来了：这时候「水」这个词在地球和孪生地球上，指的是同一个东西吗？</p>
+<p>普特南的答案是：不。地球上「水」指的是H₂O，孪生地球上「水」指的是XYZ。即使1750年的你完全不知道化学，你说的「水」指的就是H₂O，因为那是你实际接触到的自然种类。</p>
+<h3>语义外在论</h3>
+<p>这个结论叫「语义外在论」（Semantic Externalism）：意义至少部分地由外在于心灵的事实决定——你的物理环境、你所在的语言共同体的因果历史。</p>
+<p>你以为你在想什么，不是你一个人决定的。你与世界接触的方式，和你所属语言共同体的集体知识，共同构成了你使用的词语的意义。</p>
+<h3>语言分工</h3>
+<p>普特南还有一个叫「语言分工」（Division of Linguistic Labor）的观点：一个共同体用词的时候，只有少数专家真正知道那些词的完整含义。</p>
+<p>你说「黄金」。你真的能区分黄金和黄铁矿吗？大概不能。但你用「黄金」这个词的时候，它指的是黄金——不是因为你脑子里有准确的化学知识，而是因为你属于一个语言共同体，这个共同体里有一批人（化学家、珠宝商）具备这种分辨能力。</p>
+<p>词语的指称被「外包」给了专家，你只是在借用他们的认知。</p>
+<h3>缸中之脑</h3>
+<p>普特南另一个著名的思想实验：你怎么知道你不是一个被泡在营养液里的缸中之脑，所有的体验都是计算机模拟的？</p>
+<p>普特南的回应很有趣——如果你真的是缸中之脑，你甚至不能说「我可能是缸中之脑」。因为你说的「脑」「缸」这些词，在缸中之脑的情景中不是指真正的脑和缸，而是指模拟出来的感觉。所以那句话本身在自我反驳。</p>
+<h3>普特南的遗产</h3>
+<p>普特南后来的哲学立场变了很多次（他晚年甚至放弃了形而上学实在论），但语义外在论已经成了分析哲学的公共财产。它打破了笛卡尔以来「心灵的内容完全自足」的假设：思想和世界不是两个分开的东西，思想从一开始就嵌在世界的网络里。</p>
+<p>今天记住：「水」的意思不是你觉得它是啥，它就是啥。意义从你和世界的接触中长出来。</p>
+      </div>
+<div class="refs"><h4>📚 延伸阅读与参考</h4><ul><li><a href="https://plato.stanford.edu/entries/putnam/" target="_blank" rel="noopener">SEP: Hilary Putnam</a></li><li><a href="https://plato.stanford.edu/entries/content-externalism/" target="_blank" rel="noopener">SEP: Semantic Externalism</a></li><li><a href="https://book.douban.com/subject/1482658/" target="_blank" rel="noopener">推荐阅读：普特南《理性、真理与历史》</a></li></ul></div>
+    </article>
+
+    <article id="day10">
+      <div class="day-header">
+        <span class="day-badge">Day 10</span>
+        <h1>心灵哲学：你的心灵是大脑还是程序</h1>
+        <div class="meta">5月15日 周五</div>
+      </div>
+      <div class="day-body">
+<p>我跟你聊了这么久，你脑子里的「意识」到底是什么？是大脑里神经元的放电？还是某种抽象的「程序」？这个问题是心灵哲学（Philosophy of Mind）的核心。</p>
+<h3>笛卡尔的幽灵</h3>
+<p>几百年来，心灵哲学被笛卡尔的一个假设困住：心灵和身体是两种完全不同的实体。心里的是「思维实体」，不作物理空间的延展；身体是「广延实体」，服从物理规律。</p>
+<p>这个二元论有个致命问题：如果心灵和身体完全不同，它们怎么互动？你想抬手，手抬起来了——这个非物理的念头怎么引发物理动作？这被称为「互动问题」。</p>
+<h3>同一论：心灵就是大脑</h3>
+<p>20世纪50年代，一群哲学家说：够了，别再找幽灵了。心理状态就是大脑状态。疼就是C纤维放电，焦虑就是杏仁核激活。</p>
+<p>这被称为「心脑同一论」（Mind-Brain Identity Theory）。它的吸引力在于：不需要神秘的互动——心灵就是物理的，只是我们以前不知道。</p>
+<p>问题在于：「疼就是C纤维放电」这句话——如果章鱼没有C纤维但也会疼呢？不同物种的大脑结构完全不同，难道每种疼都有不同的物理实现？</p>
+<h3>功能主义：心灵像软件</h3>
+<p>普特南（又是他）在1960年代提出了功能主义：重要的不是「什么材料」，而是「什么功能」。</p>
+<p>心灵和大脑的关系，像软件和硬件。同一个程序可以在苹果芯片上跑，也可以在Intel芯片上跑。同理，心灵的「功能状态」可以在人脑中实现，也可能在硅基芯片或外星人身体中实现。</p>
+<p>功能主义最大的优点是它解释了「多重实现」——不同物理系统可以实现同样的心理状态。</p>
+<h3>感受质：功能主义的麻烦</h3>
+<p>一个叫「感受质」（Qualia）的概念让功能主义者很头疼。</p>
+<p>你看到红色时的那种「红」的感觉、薄荷的清凉感、牙疼的刺痛感——这些主观体验的质量，似乎不能还原为功能状态。你可以详尽描述薄荷的化学成分，但这跟我体验到的那种「凉」完全不是一回事。</p>
+<p>哲学家内格尔（Thomas Nagel）有一个经典的问法：「当一只蝙蝠是什么感觉？」你知道了蝙蝠的所有生物声纳数据、神经元放电模式，但你仍然不知道「当蝙蝠是什么感觉」。</p>
+<h3>中文屋</h3>
+<p>塞尔（John Searle）的中文屋实验是另一个经典反驳：假设有一个屋子，里面有一个人和一套指令书。外面的人塞中文纸条进来，里面的人按照指令书操作，输出恰当的中文回复。外面的人以为里面的人懂中文。但里面的人完全不懂——他只是按照规则操作符号。</p>
+<p>塞尔说：这就是计算机。语法不等于语义，处理符号不等于理解意义。</p>
+<h3>为什么重要</h3>
+<p>心灵哲学碰触的是最根本的问题：我们是什么？如果心理状态就是大脑状态，自由意志怎么办？如果疼痛只是物理过程，那「疼痛是坏的」这个判断有任何客观基础吗？</p>
+<p>这些问题没有定论。但分析哲学至少给出了清晰的框架，让争论变得可以推进。</p>
+<p>周末愉快！下周见。</p>
+      </div>
+<div class="refs"><h4>📚 延伸阅读与参考</h4><ul><li><a href="https://plato.stanford.edu/entries/mind/" target="_blank" rel="noopener">SEP: Philosophy of Mind</a></li><li><a href="https://plato.stanford.edu/entries/chinese-room/" target="_blank" rel="noopener">SEP: The Chinese Room Argument</a></li><li><a href="https://book.douban.com/subject/1000225/" target="_blank" rel="noopener">推荐阅读：内格尔《人的问题》</a></li></ul></div>
+    </article>
+
+    <article id="day11">
+      <div class="day-header">
+        <span class="day-badge">Day 11</span>
+        <h1>认识论：你以为你知道的东西，你可能并不知道</h1>
+        <div class="meta">5月18日 周一</div>
+      </div>
+      <div class="day-body">
+<p>我们每天都在说「我知道」。我知道今天要下雨，我知道地球是圆的，我知道1+1=2。但「知道」到底是什么意思？</p>
+<h3>知识的三元定义</h3>
+<p>从柏拉图的《泰阿泰德篇》开始，哲学家对知识的定义就有一个共识：知识是经过辩护的真信念（Justified True Belief，简称JTB）。</p>
+<p>拆开来看：</p>
+<ul>
+<li>你相信一个命题（信念条件）</li>
+<li>这个命题是真的（真理条件）</li>
+<li>你之所以相信它是有理由的（辩护条件）</li>
+</ol>
+<p>如果你相信地球是圆的，地球确实是圆的，而且你有好的理由相信——比如你看过从太空拍的照片——那你就「知道」地球是圆的。</p>
+<h3>盖梯尔：三个条件还不够</h3>
+<p>1963年，一位叫盖梯尔（Edmund Gettier）的年轻教授发表了一篇只有两页半的论文，把两千年的共识炸烂了。</p>
+<p>他构造了一个反例：</p>
+<p>假设史密斯有充分的理由相信「琼斯会得到那份工作」（老板跟他说了）。史密斯也知道「琼斯口袋里有十枚硬币」（他亲眼看见琼斯数硬币）。于是史密斯推断：「那个会得到工作的人口袋里有十枚硬币。」</p>
+<p>结果是：琼斯没得到工作，史密斯自己得到了。而且史密斯口袋里恰好也有十枚硬币（但他自己不知道）。</p>
+<p>现在评估史密斯的信念：「那个会得到工作的人口袋里有十枚硬币」——</p>
+<ul>
+<li>他相信吗？相信。</li>
+<li>是真的吗？是的，得到工作的人（史密斯自己）口袋里有十枚硬币。</li>
+<li>有辩护吗？有，他从可靠前提中逻辑推导出来的。</li>
+</ol>
+<p>但他「知道」吗？直觉告诉我们：不知道。他凭运气蒙对了。</p>
+<p>JTB同时满足了，但这不是知识。这个只有两页半的发现引发了一场哲学界的持续至今的抢救行动。</p>
+<h3>修修补补</h3>
+<p>这之后的几十年，认识论学者提出了各种「第四条件」：</p>
+<ul>
+<li>你的辩护不能依赖任何假信念</li>
+<li>你的信念必须对错误是「敏感的」（如果它为假你就不该相信它）</li>
+<li>你的信念必须在附近的可能世界中也为真（安全原则）</li>
+</ol>
+<p>但每一种方案都被找到了新的反例。盖梯尔问题至今没有公认的解决。</p>
+<h3>内在论vs外在论</h3>
+<p>这场争论暴露了认识论的一个更深的分歧：</p>
+<ul>
+<li>内在论：辩护取决于你「内部」能意识到的理由。</li>
+<li>外在论：辩护也取决于外部的事实——比如你的信念是否由可靠的认知过程产生。（即使你自己说不清楚为什么可靠）</li>
+</ol>
+<p>比如一个婴儿知道妈妈在房间里——他没有「辩护理由」可以陈述，但他的感知系统是可靠的认知机制。外在论说：这就够了。</p>
+<h3>为什么重要</h3>
+<p>认识论不只是学院派游戏。当你看到一条爆炸性新闻、一个朋友圈信息、一条短视频——你在什么条件下能说「我知道这是真的」？你转发的每一条信息背后，都有一个认识论的判断。</p>
+<p>今天记住：感觉「很确定」不等于知道。知识和幸运的猜测之间，隔着两千年来哲学家还没完全搞清楚的问题。</p>
+      </div>
+<div class="refs"><h4>📚 延伸阅读与参考</h4><ul><li><a href="https://plato.stanford.edu/entries/epistemology/" target="_blank" rel="noopener">SEP: Epistemology</a></li><li><a href="https://plato.stanford.edu/entries/knowledge-analysis/" target="_blank" rel="noopener">SEP: The Gettier Problem</a></li><li><a href="https://fitelson.org/proseminar/gettier.pdf" target="_blank" rel="noopener">推荐阅读：盖梯尔《Is Justified True Belief Knowledge?》</a></li></ul></div>
+    </article>
+
+    <article id="day12">
+      <div class="day-header">
+        <span class="day-badge">Day 12</span>
+        <h1>形而上学：关于存在的终极问题</h1>
+        <div class="meta">5月19日 周二</div>
+      </div>
+      <div class="day-body">
+<p>逻辑实证主义之后，「形而上学」这个词在分析哲学里一度像脏话。蒯因之后它又回来了——但换了一套工作方式。今天的分析形而上学不是玄学，是用清晰的概念和逻辑工具来问最抽象的问题。</p>
+<h3>什么是存在？</h3>
+<p>蒯因有一句名言：「存在的东西就是被变元约束的东西。」（To be is to be the value of a variable.）</p>
+<p>他的意思是：不要直接问「数存在吗」「性质存在吗」。去看你最好的科学理论，看它为了成立不得不承认哪些东西存在。如果物理学需要引用数字来完成它的描述，那物理学家就已经承诺了数的存在。</p>
+<p>这就是蒯因的「本体论承诺」（Ontological Commitment）概念。不做无谓的形而上学推测，只看你最好的理论需要什么。</p>
+<h3>可能世界</h3>
+<p>第8天我们通过克里普克接触了「可能世界」这个概念。在形而上学中，它被进一步发展为一种严肃的理论工具。</p>
+<p>哲学家路易斯（David Lewis）走了一条极其大胆的路：他声称可能世界和我们的世界一样真实——它们是平行的、因果隔离的宇宙。你不是有「偶然的」性质，而是在某些可能世界中你有不同的性质。</p>
+<p>大部分人觉得这太离谱了。但路易斯的论证方式是分析哲学式的：如果你不能干净地回应他的每一个前提，你就得接受这个看起来离谱的结论。</p>
+<h3>因果关系</h3>
+<p>「A导致了B」是什么意思？</p>
+<p>最直观的理论是「反事实理论」：如果说A导致了B，意思是——如果在最接近的没有A发生的可能世界中，B也不发生。</p>
+<p>「如果我没推那张牌，它就不会倒。」这个反事实如果成立，那我推牌就是牌倒的原因。</p>
+<p>但这个理论面对「先发制人的原因」会出问题：乙枪手看到甲枪手开枪后放弃了开枪。甲导致了死亡——但如果没有甲开枪，乙还是会开枪。按反事实理论，甲的因果作用变得模糊了。</p>
+<h3>自由意志</h3>
+<p>你「自由」吗？</p>
+<p>决定论说：宇宙的每一个事件都由之前的物理状态决定，包括你的大脑中每一个神经元的放电。所以你的每一个「决定」都早已被物理定律锁定。</p>
+<p>相容论（Compatibilism）说：自由和决定论不矛盾。让你「不自由」的不是因果律，而是强迫、胁迫、操控。只要你的行为来自你自己的欲望和信念——即使这些欲望和信念是被因果决定的——你就是自由的。</p>
+<p>不相容论者则说：不。如果所有事都被因果决定，那你的选择只是一种幻觉。真正的自由需要一种非决定论的缺口。</p>
+<h3>为什么重要</h3>
+<p>你可能觉得这些都是吃饱了撑的。但想一想：当你决定为某个行为负责或不负责时，当你判断某人「应该」被惩罚时，你已经悄悄站了一个形而上学的立场。</p>
+<p>分析形而上学的价值不是给出确定的答案，而是让你看清：你相信的东西之间是否一致，你的直觉引向什么后果。</p>
+<p>今天记住：最抽象的问题往往管理着你最具体的判断。</p>
+      </div>
+<div class="refs"><h4>📚 延伸阅读与参考</h4><ul><li><a href="https://plato.stanford.edu/entries/metaphysics/" target="_blank" rel="noopener">SEP: Metaphysics</a></li><li><a href="https://plato.stanford.edu/entries/causation-mani/" target="_blank" rel="noopener">SEP: Causation and Manipulability</a></li><li><a href="https://book.douban.com/subject/2254584/" target="_blank" rel="noopener">推荐阅读：蒯因《论何物存在》</a></li></ul></div>
+    </article>
+
+    <article id="day13">
+      <div class="day-header">
+        <span class="day-badge">Day 13</span>
+        <h1>元伦理学：当你说「杀人是错的」，你在做什么</h1>
+        <div class="meta">5月20日 周三</div>
+      </div>
+      <div class="day-body">
+<p>前12天我们主要在讲语言、心智、知识、存在。今天终于到伦理学——但不是要告诉你什么是对的、什么是错的，而是问一个更深的问题：当你说「杀人是错的」的时候，你到底在说什么？</p>
+<p>这就是「元伦理学」（Metaethics）：不是做道德判断，而是分析道德判断本身是什么东西。</p>
+<h3>三种基本立场</h3>
+<p>关于道德语言在做什么，主要有三种回答：</p>
+<ol>
+<li>认知主义（Cognitivism）：道德命题是在陈述事实。就像「地球是圆的」一样，「杀人是错的」也是一个可以判断真假的命题。道德实在论者持有这个看法——他们相信世界上真的存在道德事实。</li>
+</ol>
+<ol>
+<li>非认知主义（Non-cognitivism）：道德语句不是在陈述事实，而是在表达情感、态度或命令。你说「杀人是错的」的时候，你其实是在说「杀人，呸！」或者「不要杀人！」。它不真也不假，就像吃饭时说「好吃！」不真也不假一样。</li>
+</ol>
+<ol>
+<li>错误论（Error Theory）：道德语句确实是在试图陈述事实，但所有这些陈述都是假的——因为世界上根本没有道德事实。你认真地说「杀人是错的」，但你说的东西不对，因为世界中不存在「错」这种属性。</li>
+</ol>
+<h3>麦凯的错误论</h3>
+<p>澳大利亚哲学家麦凯（J.L. Mackie）在《伦理学：发明对与错》中给出了两个著名的论证：</p>
+<ol>
+<li>相对性论证：不同文化、不同时代的道德信念差异巨大。如果真有客观的道德事实，为什么大家好像在用不同的尺子量同一个东西？更合理的解释是：道德不是发现的，是发明的。</li>
+</ol>
+<ol>
+<li>奇特性论证：如果道德事实存在，那它们是一种非常奇怪的事实。它们必须同时是客观的（不依赖人的态度）和规范性的（给你行动的理由）。自然界中没有任何东西是「该怎样」的——「该」不是物理属性。</li>
+</ol>
+<h3>情感主义</h3>
+<p>第5天我们提过逻辑实证主义对伦理学的看法。情感主义更加精致：</p>
+<p>史蒂文森（C.L. Stevenson）说，道德语言有两重功能：描述功能和情感功能。说「杀人是错的」时，你在做两件事：</p>
+<ul>
+<li>表达你对杀人的反对态度</li>
+<li>试图影响听话者也产生同样的态度</li>
+</ol>
+<p>道德争论不是关于事实的争论，是关于态度的争执——虽然我们经常会塞一些事实进来当武器。</p>
+<h3>当代元伦理学</h3>
+<p>今天的元伦理学已经高度技术化了，发展出了各种精巧的立场：表达主义、准实在论、道德自然主义、道德非自然主义……每一派都有自己的支持者和反对者，争论经常交叉到语言哲学和形而上学。</p>
+<h3>为什么重要</h3>
+<p>你不需要学完元伦理学再去做道德判断。但是在跟人争论某个道德问题时，如果你能退一步问「我们在争论事实还是在争执态度？」——你可能已经比90%的人更清醒了。</p>
+<p>今天记住：最好的道德讨论，往往不是关于道德本身的讨论，而是关于「道德讨论」本身是什么的讨论。</p>
+      </div>
+<div class="refs"><h4>📚 延伸阅读与参考</h4><ul><li><a href="https://plato.stanford.edu/entries/metaethics/" target="_blank" rel="noopener">SEP: Metaethics</a></li><li><a href="https://plato.stanford.edu/entries/moral-cognitivism/" target="_blank" rel="noopener">SEP: Moral Cognitivism vs Non-Cognitivism</a></li><li><a href="https://book.douban.com/subject/2586388/" target="_blank" rel="noopener">推荐阅读：麦凯《伦理学：发明对与错》</a></li></ul></div>
+    </article>
+
+    <article id="day14">
+      <div class="day-header">
+        <span class="day-badge">Day 14</span>
+        <h1>科学哲学：科学怎么运作，为什么有效</h1>
+        <div class="meta">5月21日 周四</div>
+      </div>
+      <div class="day-body">
+<p>你相信科学。但你想过没有——你凭什么相信？「因为有证据」——那什么才算「证据」？「可以用实验验证」——那验证一次就够了吗？科学哲学追问的就是这些。</p>
+<h3>归纳问题</h3>
+<p>18世纪的休谟提出了一个到现在都没被完全解决的问题：归纳推理有什么依据？</p>
+<p>你看到太阳每天都升起，所以你预测明天太阳也会升起。你的推理是：因为过去一直这样，所以未来也会这样。但这个推理本身怎么辩护？「过去能预测未来」——这个信念本身也是靠归纳得出的。你掉了进去。</p>
+<p>科学依赖归纳。但归纳本身的基础，似乎只能是「以前归纳总是管用」——又绕回来了。这就是休谟的归纳问题。</p>
+<h3>波普尔：科学不是验证，是证伪</h3>
+<p>波普尔（Karl Popper）说：别试图验证一个理论，因为再多的正面证据也不能证明它——但一个反面证据就能推翻它。</p>
+<p>科学的标志不是「可证实性」，而是「可证伪性」（Falsifiability）。一个理论要成为科学的，它必须能做出可以被观测推翻的预测。</p>
+<p>「所有天鹅都是白的」——你观察了一百万只白天鹅，不能证明这个命题。但一只黑天鹅就够了。</p>
+<p>波普尔认为这解释了为什么马克思的唯物史观和弗洛伊德的精神分析不是「科学」——它们的理论太过灵活，任何反例都可以被重新解释来符合理论。它们不可证伪。</p>
+<h3>库恩：科学的运作不是纯逻辑的</h3>
+<p>托马斯·库恩（Thomas Kuhn）在《科学革命的结构》中提出了完全不同的画面。</p>
+<p>他说科学不是在积累真理，而是在「范式」（Paradigm）的更迭中运行。大多数时候科学家做的不是检验理论，而是在已有范式下「解谜」——这叫「常规科学」。</p>
+<p>当反常积累到临界点，常规科学崩溃，进入「科学革命」——旧范式被新范式取代。关键的洞见：新旧范式之间是「不可通约的」，用新范式的语言去评判旧范式是不公平的。</p>
+<p>库恩让科学看起来不再是纯粹理性的线性进步，而更接近政治革命和信仰转换。</p>
+<h3>反实在论</h3>
+<p>如果你顺着库恩的思路走到底，会到达一种不安的怀疑：科学理论是真的吗？</p>
+<p>科学实在论说：是的。我们最好的科学理论大致描述了世界的真实面貌。电子是真实存在的，不只是我们用来预测观测结果的方便工具。</p>
+<p>反实在论说：科学理论只是工具。说「电子存在」只是我们组织经验的一种经济方式，不等于世界上真的有小球在转。</p>
+<h3>今天的战场</h3>
+<p>科学哲学现在的热门话题还包括：模型的作用（科学家其实是跟理想化的模型玩，不是跟世界玩）、概率与因果、科学解释的本质、社会因素在科学研究中的角色……</p>
+<p>今天记住：科学的力量不在「证明了什么」，而在「随时准备被推翻」。科学态度不是自信，是谦虚。</p>
+      </div>
+<div class="refs"><h4>📚 延伸阅读与参考</h4><ul><li><a href="https://plato.stanford.edu/entries/scientific-method/" target="_blank" rel="noopener">SEP: Philosophy of Science</a></li><li><a href="https://plato.stanford.edu/entries/thomas-kuhn/" target="_blank" rel="noopener">SEP: Thomas Kuhn</a></li><li><a href="https://book.douban.com/subject/1008056/" target="_blank" rel="noopener">推荐阅读：库恩《科学革命的结构》</a></li></ul></div>
+    </article>
+
+    <article id="day15">
+      <div class="day-header">
+        <span class="day-badge">Day 15</span>
+        <h1>15天之后：分析哲学的现在与你</h1>
+        <div class="meta">5月22日 周五</div>
+      </div>
+      <div class="day-body">
+<p>恭喜你走到最后一天。这15天我们飞掠了分析哲学的主要地貌——从弗雷格的语言转向一路到科学哲学。今天我们站远一步，看看这个传统的全貌，以及你接下来可以去哪里。</p>
+<h3>分析哲学今天的样貌</h3>
+<p>如果你去翻最近十年的顶级哲学期刊，你会看到一个和「一百年前」很不同的图景：</p>
+<ol>
+<li>自然科学的影响越来越深。认知科学、神经科学、物理学——哲学家在和科学家紧密合作。哲学不再是科学的「法官」，更像是科学概念地图上的「地质勘探员」。</li>
+</ol>
+<ol>
+<li>应用哲学爆发。生物伦理学、人工智能伦理、语言正义、气候变化伦理——分析哲学的工具被大量应用于具体的、紧迫的问题。</li>
+</ol>
+<ol>
+<li>方法论的多元化。除了传统的概念分析和逻辑论证，形式化建模、实验哲学（用问卷做实证研究）、计算哲学都成了合法武器。</li>
+</ol>
+<ol>
+<li>古老的对立在松动。分析哲学和大陆哲学之间的墙在被推倒。新一代哲学家两面都读，两面都取。</li>
+</ol>
+<h3>你学了什么</h3>
+<p>如果你只带走一样东西，希望是：哲学不是一套答案，是一套问法。</p>
+<ul>
+<li>弗雷格教你先问「这个词到底指什么」</li>
+<li>罗素教你看穿语法的伪装</li>
+<li>维特根斯坦教你退一步看自己怎么用语言</li>
+<li>蒯因教你怀疑一切你以为分明的区分</li>
+<li>克里普克教你名字不是描述</li>
+<li>普特南教你意义在你和世界的接触中</li>
+<li>盖梯尔教你「知道」比你想的难</li>
+<li>库恩教你科学不只是逻辑</li>
+</ol>
+<p>这些不是一个拼图的碎片。它们是同一个习惯的不同侧面：把自以为清楚的事情搞清楚。</p>
+<h3>推荐书单（从易到难）</h3>
+<p>如果你想继续：</p>
+<p>入门级：</p>
+<ul>
+<li>罗素《哲学问题》——一百年前的导论，依然是最好的入门之一</li>
+<li>内格尔《你的第一本哲学书》——薄到可以放口袋，好到可以读三遍</li>
+<li>西蒙·布莱克本《牛津通识读本：哲学》——俏皮、精准</li>
+</ol>
+<p>进阶级：</p>
+<ul>
+<li>克里普克《命名与必然性》——不厚但密度大，每次重读都有新东西</li>
+<li>奎因（蒯因）《从逻辑的观点看》——论文合集，精华在开篇</li>
+<li>伯纳德·威廉斯《伦理学与哲学的限度》——有人说是二十世纪最好的伦理学著作</li>
+</ol>
+<p>工具书：</p>
+<ul>
+<li>《斯坦福哲学百科全书》（plato.stanford.edu）——免费、权威、持续更新。查任何一个词条都可以泡半天</li>
+<li>《哲学论文写作指南》——如果你哪天想自己写点哲学</li>
+</ol>
+<h3>最后的话</h3>
+<p>分析哲学有时会让人觉得冷——太多的逻辑、太多的区分、太多的技术细节。但如果你愿意走近一点，你会发现在这些精确的工具背后，是人在认真地、诚恳地、一代代地追问那些最简单也最难的问题：</p>
+<p>世界是什么？我说出的话是什么意思？我知道什么？我应该怎么活？</p>
+<p>你不是一个人在问。从你读第一课到今天，你经过了弗雷格的书房、罗素的讲台、维特根斯坦的战壕、克里普克的报告厅。你已经在这条线上走了一小段。</p>
+<p>剩下的路，你有自己的步调。</p>
+<p>再见。</p>
+      </div>
+<div class="refs"><h4>📚 延伸阅读与参考</h4><ul><li><a href="https://plato.stanford.edu/" target="_blank" rel="noopener">SEP: Stanford Encyclopedia of Philosophy 总站</a></li><li><a href="https://philpapers.org/" target="_blank" rel="noopener">PhilPapers: 哲学论文数据库</a></li><li><a href="https://book.douban.com/subject/3014937/" target="_blank" rel="noopener">推荐阅读：内格尔《你的第一本哲学书》</a></li></ul></div>
+    </article>
+</main>
+
+<script>
+function showDay(n) {
+  document.querySelectorAll('article').forEach(function(a) { a.classList.remove('active'); });
+  var day = document.getElementById('day' + n);
+  if (day) day.classList.add('active');
+  document.querySelectorAll('nav a').forEach(function(a, i) { a.classList.toggle('active', i === n-1); });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+showDay(1);
+</script>
+</body>
+</html>
